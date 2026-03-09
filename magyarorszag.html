@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <title>Magyarorszag</title>
+    <style>
+		.teruletnegyzetek {
+            width: 1vw;
+            height: 1vw;
+            background-color: green;
+            border: 0px solid navy;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+			overflow-x: auto;
+			overflow-y: auto;
+		}
+		.teruletnegyzete {
+            width: 1vw;
+            height: 1vw;
+            background-color: red;
+            border: 0px solid navy;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+			z-index:4;
+			overflow-x: auto;
+			overflow-y: auto;
+		}
+		.teruletnegyzet {
+            width: 1vw;
+            height: 1vw;
+            background-color: yellow;
+            border: 0px solid navy;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+			z-index:4;
+			overflow-x: auto;
+			overflow-y: auto;
+		}
+		.fedo {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    
+</body>
+</html>
+
+<script>
+
+var hatarreszlet=[[0,0],[-3,0],[0,9],[-2,0],[-2,2],[4,0],[1,3],[3,3],[2,3],[3,4],[4,3],[4,2],[4,0],[1,-1],[1,1],[3,0],[1,-2],[2,0],[3,-1],[1,0],
+[0,-1],[3,-2],[12,0],[0,-2],[2,0],[2,-3],[9,-21],[3,0],[2,-3],[0,-2],[-2,0],[0,-1],[-1,0],[-2,-3],[-3,1],[-1,-1],[-1,-1],[0,-1],[-3,-2],[-3,1],
+[-2,-1],[-3,1],[-1,3],[-3,1],[-1,1],[-1,0],[-3,-2],[-1,1],[0,1],[-7,0],[-1,1],[0,3],[-11,0],[-5,-4],[-2,4],[-3,0],[-3,-2],[-3,3],[3,1],[0,3],[0,0]];
+var oktotomb=[0,0,0,0,0,0,0,0];
+var aktualisteruletek=new Array(1000).fill(0).map(() => [0,0]);
+
+
+var kelet=0;
+var nyugat=0;
+var eszak=0;
+var del=0;
+var segedx;
+var segedy;
+var ellensegedx;
+var ellensegedy;
+var hataraz=0;
+var hatartaz=0;
+var kezdoX=23;
+var kezdoY=16;
+var hozzaadando=0;
+
+function hatarblokk(){
+	uj=document.createElement('div');
+	uj.id=`hatar${hataraz}`;
+	uj.classList.add('teruletnegyzetek');
+	uj.style.left=`${kezdoX}vw`;
+	uj.style.top=`${kezdoY}vw`;
+	document.body.appendChild(uj);
+	hataraz++;
+} 
+
+function teruletrajzol(hatarreszlet,vizx,fugy){
+	var aktualisvektor=[0,0];
+	var alapx=kezdoX;
+	var alapy=kezdoY;
+	var uj;
+	var hozzaadx;
+	var hozzaady;
+	var tolx;
+	var toly;
+	var pot=0
+	segedx=vizx;
+	ellensegedx=vizx;
+	segedy=fugy;
+	ellensegedy=fugy;
+	var egy=0;
+	var ketto=0;
+	var hossz=0;
+	while(hossz<hatarreszlet.length){
+		egy+=hatarreszlet[hossz][0];
+		ketto+=hatarreszlet[hossz][1];
+		hossz++;
+	}
+	hatarreszlet[hossz-1][0]=(-1)*egy;
+	hatarreszlet[hossz-1][1]=(-1)*ketto;
+	for(var x=0;x<hatarreszlet.length; x++){
+		ertekx=hatarreszlet[x][0];
+		erteky=hatarreszlet[x][1];
+		if(ertekx!=0){
+			hozzaadx=ertekx/Math.abs(ertekx);
+		}
+		else if (ertekx==0){
+			hozzaadx=0;
+		}
+		if(erteky!=0){
+			hozzaady=erteky/Math.abs(erteky);
+		}
+		else if (erteky==0){
+			hozzaady=0;
+		}
+		tolx=kezdoX+ertekx;
+		toly=kezdoY+erteky;
+		if(kezdoX!=tolx || kezdoY!=toly){
+			if(Math.abs(ertekx)>=Math.abs(erteky)){
+				pot=kezdoY;
+				if(erteky==0){
+					hozzaadando=0;
+				}
+				else{
+					hozzaadando=erteky/Math.abs(ertekx);
+				}
+				while(kezdoX!=tolx){
+					kezdoX+=hozzaadx;
+					pot+=hozzaadando;
+					if(Math.abs(Math.round(pot-0.0001))-Math.abs(kezdoY)!=0){
+						kezdoY=Math.round(pot-0.0001);
+						}
+					iranyok();
+					hatarblokk();
+				}
+			}
+			else if(Math.abs(ertekx)<Math.abs(erteky)){
+				pot=kezdoX;
+				if(ertekx==0){
+					hozzaadando=0;
+				}
+				else{
+					hozzaadando=ertekx/Math.abs(erteky);
+				}
+				while(kezdoY!=toly){
+					kezdoY+=hozzaady;
+					pot+=hozzaadando;
+					if(Math.abs(Math.round(pot-0.0001))-Math.abs(kezdoX)!=0){
+						kezdoX=Math.round(pot-0.0001);
+						}
+					iranyok();
+					hatarblokk();
+				}
+			}
+		}
+	}
+	eszak=ellensegedy;
+	nyugat=ellensegedx;
+	del=segedy;
+	kelet=segedx;
+}
+
+function iranyok(){
+	if(kezdoX>segedx){
+		segedx=kezdoX;
+	}
+	if(kezdoX<ellensegedx){
+		ellensegedx=kezdoX;
+	}
+	if(kezdoY>segedy){
+		segedy=kezdoY;
+	}
+	if(kezdoY<ellensegedy){
+		ellensegedy=kezdoY;
+	}
+}
+
+var teruletaz=0;
+var y=0;
+var indexx=1;
+var viewportWidth = window.innerWidth;
+
+function legeszakibb(){
+	var i=0;
+	while(i<hataraz){
+	var divid='hatar'+i;
+	var d=document.getElementById(divid);
+	var pos=d.getBoundingClientRect();
+	var posx=pos.left;
+	posx=Math.round((posx / viewportWidth) * 100);
+	var posy=pos.top;
+	posy=Math.round((posy/viewportWidth)*100);
+	if(posy==eszak){
+		kelet=posx;
+		}
+	i++;}	
+	var uj=document.createElement('div');
+	uj.id='terulet0';
+	uj.classList.add('teruletnegyzete');
+	uj.style.left=`${kelet}vw`;
+	uj.style.top=`${y+1}vw`;
+	document.body.appendChild(uj);
+	teruletaz++;
+}	
+
+var tetratomb=[0,0,0,0];
+var ittvolt=0;
+var vankitolt=1;
+var fe=0;
+
+function eszakteruletkitolt(kelet,y){
+	var uj=document.createElement('div');
+	uj.id=`terulet${teruletaz}`;
+	uj.classList.add('teruletnegyzete');
+	uj.style.left=`${kelet}vw`;
+	uj.style.top=`${y}vw`;
+	document.body.appendChild(uj);
+	aktualisteruletek[teruletaz]=[kelet,y];
+	teruletaz++;
+	ittvolt++;
+}
+
+function kitoltendoek(kelet,y){
+	for(var e=0; e<8;e+=2){
+		oktotomb[e]=0;
+	}
+	for(var i=0;i<hataraz;i++){
+		var divid='hatar'+i; 
+		var d=document.getElementById(divid); 
+		var pos=d.getBoundingClientRect();
+		var posx=pos.left; 
+		var posy=pos.top; 
+		posx=Math.round((posx/viewportWidth)*100);
+		posy=Math.round((posy/viewportWidth)*100);
+		if(kelet==posx && y-1==posy){oktotomb[0]=1;}; 
+		if(kelet==posx && y+1==posy){oktotomb[4]=1;}; 
+		if(kelet+1==posx && y==posy){oktotomb[6]=1;};
+		if(kelet-1==posx && y==posy){oktotomb[2]=1};
+		}
+}
+
+function kitoltendoekk(kelet,y){
+	for(var e=0; e<4; e++){
+		tetratomb[e]=0;
+	}
+	for(var ii=0;ii<teruletaz;ii++){
+			var ddivid='terulet'+ii;
+			var dd=document.getElementById(ddivid);
+			var posd=dd.getBoundingClientRect();
+			var posxd=posd.left;
+			var posyd=posd.top;
+			posxd=Math.round((posxd/viewportWidth)*100);
+			posyd=Math.round((posyd/viewportWidth)*100);
+			if(kelet==posxd && y-1==posyd){tetratomb[0]=1;}; 
+			if(kelet==posxd && y+1==posyd){tetratomb[2]=1;}; 
+			if(kelet+1==posxd && y==posyd){tetratomb[3]=1;};
+			if(kelet-1==posxd && y==posyd){tetratomb[1]=1};
+		}
+}
+
+function teruletkitolt(kelet,y){
+	while(vankitolt==1){
+		vankitolt=0;
+		fe=teruletaz-1-ittvolt;
+		while(fe<teruletaz){
+			var divid='terulet'+fe;
+			var sediv=document.getElementById(divid);
+			var sedivpos=sediv.getBoundingClientRect();
+			var iksz=sedivpos.left;
+			var ipszilon=sedivpos.top;
+			iksz=Math.round((iksz/viewportWidth)*100);
+			ipszilon=Math.round((ipszilon/viewportWidth)*100);
+			kitoltendoek(iksz, ipszilon);
+			kitoltendoekk(iksz,ipszilon);
+			if(oktotomb[0]==0 && tetratomb[0]==0){
+				eszakteruletkitolt(iksz,ipszilon-1);
+				vankitolt=1;
+			}
+			if(oktotomb[2]==0 && tetratomb[1]==0){
+				eszakteruletkitolt(iksz-1,ipszilon);
+				vankitolt=1;
+			}
+			if(oktotomb[4]==0 && tetratomb[2]==0){
+				eszakteruletkitolt(iksz,ipszilon+1);
+				vankitolt=1;
+			}
+			if(oktotomb[6]==0 && tetratomb[3]==0){
+				eszakteruletkitolt(iksz+1,ipszilon);
+				vankitolt=1;
+			}
+			fe++;
+		}
+		ittvolt=0;
+}
+}
+
+var ujid;
+var uji;
+var ujis;
+var iranymatrix=[[0,-1],[-1,-1],[-1,0],[-1,1],[0,1],[1,1],[1,0],[1,-1]]
+function azonossagvizsgalo(keelet,yy){
+	uji=document.getElementById(ujid);
+		ujis=uji.getBoundingClientRect();
+		keelet=ujis.left;
+		yy=ujis.top;
+		keelet=Math.round((keelet/viewportWidth)*100);
+		yy=Math.round((yy/viewportWidth)*100);
+		yy-=y;
+		keelet-=kelet;
+		for(var e=0; e<8; e++){
+			if(iranymatrix[e][0]==keelet && iranymatrix[e][1]==yy){
+				oktotomb[e]=1
+			}
+		}
+}
+
+function teruletvizsgal(kelet,y, oktotomb){
+	var keelet;
+	var yy;
+	for(var i=0; i<hataraz;i++){
+		ujid='hatar'+i;
+		azonossagvizsgalo(keelet,yy);
+	}
+	for(var i=0; i<teruletaz;i++){
+		ujid='terulet'+i;
+		azonossagvizsgalo(keelet,yy);
+	}
+	for(var i=0; i<hatartaz; i++){
+		ujid='hatart'+i;
+		azonossagvizsgalo(keelet,yy);
+	}
+}
+
+function ujhatart(kelet,y){
+	var uj=document.createElement('div');
+	uj.id=`hatart${hatartaz}`;
+	uj.classList.add('teruletnegyzet');
+	uj.style.left=`${kelet}vw`;
+	uj.style.top=`${y}vw`;
+	document.body.appendChild(uj);
+	hatartaz++;
+	}
+
+var elsoid;
+var elso;
+var elsoo;
+
+function hatarmentisiksag(){
+	for(var i=0; i<hataraz; i++){
+		for(var e=0; e<8; e++){
+			oktotomb[e]=0;
+		}
+		elsoid='hatar'+i;
+		elso=document.getElementById(elsoid);
+		elsoo=elso.getBoundingClientRect();
+		kelet=elsoo.left;
+		y=elsoo.top;
+		kelet=Math.round((kelet/viewportWidth)*100);
+		y=Math.round((y/viewportWidth)*100);
+		teruletvizsgal(kelet,y, oktotomb);
+		for(var e=0; e<8; e++){
+			if(oktotomb[e]==0){
+				ujhatart(kelet+iranymatrix[e][0],y+iranymatrix[e][1]);
+			}
+		}
+	}
+}
+
+var atmeneti;
+var ik;
+var ip;
+
+function teruletujrair(){
+	var iid;
+	kelet=segedx;
+	nyugat=ellensegedx;
+	var ui;
+	var elo;
+	for(var i=eszak+1; i<del+1; i+=1){
+		for(var d=nyugat+1; d<kelet; d+=1){
+			for(var e=0; e<teruletaz; e++){
+				var ui='terulet'+e;
+				atmeneti=document.getElementById(ui);
+				if(atmeneti){
+				iid=atmeneti.getBoundingClientRect();
+				ik=iid.left;
+				ip=iid.top;
+				ik=Math.round((ik/viewportWidth)*100);
+				ip=Math.round((ip/viewportWidth)*100);
+				if(ik==d && ip==i){
+					elo='terulet'+d+'-'+i;
+					atmeneti.id=elo;
+				} 
+				}
+			}
+		}
+	}
+}
+
+
+
+function Magyarorszag(){
+	teruletrajzol(hatarreszlet,23,16);
+	legeszakibb();
+	teruletkitolt(kelet,y);
+	hatarmentisiksag();
+	teruletujrair();
+}
+
+Magyarorszag();
+
+</script>
